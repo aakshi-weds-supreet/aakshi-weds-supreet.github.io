@@ -1334,13 +1334,43 @@ function finishGate(){
   gate.hidden=true;root.classList.remove('gated');main.inert=false;
   var top=$('#top');if(top&&top.focus)top.focus({preventScroll:true});
 }
+
 function openGate(){
-  if(gateOpened)return;gateOpened=true;
-  if(reduce){gate.classList.add('zoom');setTimeout(finishGate,300);return;}
+  if(gateOpened)return;
+  gateOpened=true;
+
+  // Start background wedding music
+  var music = document.getElementById('bg-music');
+
+  if(music){
+    music.volume = 0.5;
+
+    var playPromise = music.play();
+
+    if(playPromise !== undefined){
+      playPromise.catch(function(error){
+        console.log('Music playback was prevented:', error);
+      });
+    }
+  }
+
+  // Existing door opening animation
+  if(reduce){
+    gate.classList.add('zoom');
+    setTimeout(finishGate,300);
+    return;
+  }
+
   gate.classList.add('opening');
-  setTimeout(function(){petals(90);gate.classList.add('zoom');},2000);
+
+  setTimeout(function(){
+    petals(90);
+    gate.classList.add('zoom');
+  },2000);
+
   setTimeout(finishGate,3100);
 }
+
 if(root.classList.contains('gated')){
   main.inert=true;
   doorway.addEventListener('click',openGate);
@@ -1813,6 +1843,6 @@ window.addEventListener('resize',function(){
 });
 })();
 </script>
-
+<audio id="bg-music" src="wedding-song.mp3" preload="auto" loop></audio>
 </body>
 </html>
