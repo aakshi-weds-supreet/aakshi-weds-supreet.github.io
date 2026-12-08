@@ -21,38 +21,36 @@
   "gallery": [],
   "guests": [
     {
-      "name": "test1",
-      "code": "test1",
+      "name": "1",
+      "code": "1",
       "days": [
         "sangeet"
       ],
       "items": [
-        "sangeet:4",
-        "vivah:4",
-        "sangeet:3"
+        "sangeet:3",
+        "sangeet:2",
+        "vivah:3"
       ]
     },
     {
-      "name": "test2",
-      "code": "test2",
-      "items": [
-        "vivah:4"
-      ]
-    },
-    {
-      "name": "test3",
-      "code": "test3",
+      "name": "2",
+      "code": "2",
       "items": [
         "sangeet:0",
         "sangeet:1",
         "sangeet:2",
         "sangeet:3",
-        "sangeet:4",
         "vivah:0",
         "vivah:1",
         "vivah:2",
-        "vivah:3",
-        "vivah:4"
+        "vivah:3"
+      ]
+    },
+    {
+      "name": "3",
+      "code": "3",
+      "items": [
+        "vivah:3"
       ]
     }
   ],
@@ -70,11 +68,6 @@
           "10:30 AM",
           "Haldi",
           "Turmeric, flowers, laughter and blessings"
-        ],
-        [
-          "01:00 PM",
-          "Lunch",
-          "A delightful feast together"
         ],
         [
           "02:00 PM",
@@ -103,29 +96,24 @@
       "place": "Hariyali Resort",
       "items": [
         [
-          "11:00 AM",
-          "Baraat",
-          "Groom arrives with music and celebration"
-        ],
-        [
-          "12:00 PM",
-          "Varmala",
-          "Bride and groom exchange beautiful garlands"
+          "07:30 AM",
+          "Parojan and Virah bharai",
+          ""
         ],
         [
           "12:30 PM",
-          "Phere",
-          "Seven sacred vows around the fire"
+          "Baraat sawagat",
+          "Welcoming the groom with music, dancing and joyful celebrations."
         ],
         [
-          "1:00 PM",
-          "Lunch",
-          "A delightful Rajasthani feast together"
+          "02:30 PM ",
+          "Panigrahan Sanskar",
+          "The couple takes seven sacred vows, beginning their journey together."
         ],
         [
           "07:30 PM",
           "Reception",
-          "Served on the lawn through the night"
+          "An evening of blessings, family gatherings and celebration"
         ]
       ]
     }
