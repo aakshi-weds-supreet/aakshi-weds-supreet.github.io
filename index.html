@@ -199,6 +199,19 @@
   /* ---------- floating controls ---------- */
   .petals{position:fixed;inset:0;width:100%;height:100%;z-index:110;pointer-events:none}
 
+  .music-toggle{
+    position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:90;
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:42px;padding:10px 16px;border:1.5px solid var(--gold);border-radius:999px;
+    background:rgba(255,248,250,.96);color:var(--plum);
+    font:700 11px/1.2 var(--f-label);letter-spacing:.08em;
+    box-shadow:0 5px 18px rgba(78,21,41,.16);
+    cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:transform .2s ease,background .2s ease;
+  }
+  .music-toggle:hover{transform:translateY(-1px)}
+  .music-toggle:focus-visible{outline:2px solid var(--gold-deep);outline-offset:3px}
+
   /* ---------- hero ---------- */
   .hero{
     position:relative;overflow:hidden;text-align:center;
@@ -835,7 +848,7 @@
                 <p class="r-day" id="r-day">Saturday</p>
                 <p class="r-date"><span id="r-d">21</span><i aria-hidden="true"></i><span id="r-m">11</span><i aria-hidden="true"></i><span id="r-y">2026</span></p>
                 <p class="r-month" id="r-month">the twenty-first of November</p>
-                <p class="r-note" id="r-note">Vivah Muhurat &middot; 11:52 PM</p>
+                <p class="r-note" id="r-note">Vivah Muhurat &middot; 12:30 PM</p>
               </div>
               <canvas class="scratch" id="scratch" role="img" aria-label="Scratch card covering the wedding date"></canvas>
               <div class="scratch-shine" id="scratch-shine" aria-hidden="true"></div>
@@ -913,7 +926,7 @@
         <div><b id="cd-m">00</b><small>Minutes</small></div>
         <div><b id="cd-s">00</b><small>Seconds</small></div>
       </div>
-      <p class="muhurat" id="muhurat">Vivah Muhurat &middot; 11:52 PM &middot; Saturday, 21 November 2026</p>
+      <p class="muhurat" id="muhurat">Vivah Muhurat &middot; 12:30 PM &middot; Tuesday, 26 January 2027</p>
     </div>
     <canvas class="garland" data-seed="8" data-band="40" style="height:54px" aria-hidden="true"></canvas>
   </section>
@@ -1334,43 +1347,23 @@ function finishGate(){
   gate.hidden=true;root.classList.remove('gated');main.inert=false;
   var top=$('#top');if(top&&top.focus)top.focus({preventScroll:true});
 }
-
 function openGate(){
-  if(gateOpened)return;
-  gateOpened=true;
+  if(gateOpened)return;gateOpened=true;
 
-  // Start background wedding music
-  var music = document.getElementById('bg-music');
-
+  var music=document.getElementById('bg-music');
   if(music){
-    music.volume = 0.5;
-
-    var playPromise = music.play();
-
-    if(playPromise !== undefined){
-      playPromise.catch(function(error){
-        console.log('Music playback was prevented:', error);
-      });
+    music.volume=0.5;
+    var playPromise=music.play();
+    if(playPromise&&typeof playPromise.catch==='function'){
+      playPromise.catch(function(error){console.log('Music playback was prevented:',error);});
     }
   }
 
-  // Existing door opening animation
-  if(reduce){
-    gate.classList.add('zoom');
-    setTimeout(finishGate,300);
-    return;
-  }
-
+  if(reduce){gate.classList.add('zoom');setTimeout(finishGate,300);return;}
   gate.classList.add('opening');
-
-  setTimeout(function(){
-    petals(90);
-    gate.classList.add('zoom');
-  },2000);
-
+  setTimeout(function(){petals(90);gate.classList.add('zoom');},2000);
   setTimeout(finishGate,3100);
 }
-
 if(root.classList.contains('gated')){
   main.inert=true;
   doorway.addEventListener('click',openGate);
@@ -1528,15 +1521,11 @@ var DEFAULTS={
   groomFamily:'Son of Smt. Anjali & Shri Mahesh Sharma',
   venueName:'Hariyali Resort',city:'Kota',state:'Rajasthan',
   venueNote:'Four days of celebration, one beautiful address. Rooms are held for outstation guests from 18 to 23 November.',
-  weddingDateISO: '2027-01-26T12:30:00+05:30',
-  weddingDay: 'Tuesday',
-  weddingDateNum: '26',
-  weddingMonthNum: '01',
-  weddingYear: '2027',
-  weddingMonthText: 'the twenty-sixth of January',
-
-  muhuratNote: 'Vivah Muhurat · 12:30 PM',
-  muhuratFull: 'Vivah Muhurat · 12:30 PM · Tuesday, 26 January 2027',
+  weddingDateISO:'2027-01-26T12:30:00+05:30',
+  weddingDay:'Tuesday',weddingDateNum:'26',weddingMonthNum:'01',weddingYear:'2027',
+  weddingMonthText:'the twenty-sixth of January',
+  muhuratNote:'Vivah Muhurat · 12:30 PM',
+  muhuratFull:'Vivah Muhurat · 12:30 PM · Tuesday, 26 January 2027',
   hashtag:'#AakshiWedsSupreet',
   footerNote:'With love, the Chawla and Sharma families',
   calendarUrl:'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Aakshi%20%26%20Supreet%27s%20Wedding&dates=20261121T133000Z/20261121T200000Z&details=Baraat%20at%207%3A00%20PM%2C%20Phere%20at%20the%20Vivah%20Muhurat%2C%2011%3A52%20PM%20IST&location=Hariyali%20Resort%2C%20Kota%2C%20Rajasthan',
@@ -1843,6 +1832,45 @@ window.addEventListener('resize',function(){
 });
 })();
 </script>
+
 <audio id="bg-music" src="wedding-song.mp3" preload="auto" loop></audio>
+<button id="music-toggle" class="music-toggle" type="button"
+        aria-label="Play background music" aria-pressed="false">
+  ♫ Play music
+</button>
+<script>
+(function(){
+  var music=document.getElementById('bg-music');
+  var button=document.getElementById('music-toggle');
+  if(!music||!button)return;
+
+  music.volume=0.5;
+
+  function updateButton(){
+    var playing=!music.paused&&!music.ended;
+    button.textContent=playing?'♫ Pause music':'♫ Play music';
+    button.setAttribute('aria-label',playing?'Pause background music':'Play background music');
+    button.setAttribute('aria-pressed',playing?'true':'false');
+  }
+
+  button.addEventListener('click',function(){
+    if(music.paused){
+      var playPromise=music.play();
+      if(playPromise&&typeof playPromise.catch==='function'){
+        playPromise.catch(updateButton);
+      }
+    }else{
+      music.pause();
+    }
+    updateButton();
+  });
+
+  music.addEventListener('play',updateButton);
+  music.addEventListener('pause',updateButton);
+  music.addEventListener('ended',updateButton);
+  updateButton();
+})();
+</script>
+
 </body>
 </html>
