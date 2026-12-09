@@ -231,8 +231,9 @@
   .mandala{display:block;pointer-events:none}
   .hero .mandala{
     position:absolute;left:50%;top:56%;width:min(125vw,780px);height:auto;aspect-ratio:1;
-    transform:translate(-50%,-50%);color:var(--gold-deep);opacity:.07;z-index:1;
-    animation:spin 160s linear infinite;
+    transform:translate(-50%,-50%);transform-origin:50% 50%;
+    color:var(--gold-deep);opacity:.25;z-index:1;
+    animation:spin 90s linear infinite;
   }
   @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
   .hero-inner{position:relative;z-index:2;margin-top:-4px}
@@ -249,6 +250,7 @@
     background:linear-gradient(100deg,#4E1529 0%,#7E2340 36%,#9A6B1E 50%,#7E2340 64%,#4E1529 100%);
     background-size:260% 100%;background-position:100% 0;
     -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-stroke:.4px rgba(78,21,41,.58);
     filter:drop-shadow(0 1px 1px rgba(255,255,255,.4)) drop-shadow(0 2px 4px rgba(78,21,41,.18));
     animation:shine 7s ease-in-out infinite;
   }
@@ -1265,6 +1267,107 @@ function sparkle(ctx,x,y,r){
 function buildMandala(svg){
   if(svg.childNodes.length)return;
   svg.setAttribute('viewBox','0 0 200 200');
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+
+  /* The hero gets a full, pastel floral mandala. The small scratch-card
+     medallion below keeps its original, simpler line-art treatment. */
+  if(svg.closest && svg.closest('.hero')){
+    function el(parent,tag,attrs){
+      var n=document.createElementNS(NS,tag);
+      Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);});
+      parent.appendChild(n);return n;
+    }
+    var defs=el(svg,'defs',{});
+    var gold=el(defs,'linearGradient',{id:'heroMandalaGold',x1:'0%',y1:'0%',x2:'100%',y2:'100%'});
+    el(gold,'stop',{offset:'0%','stop-color':'#B88943'});
+    el(gold,'stop',{offset:'48%','stop-color':'#F5E4B8'});
+    el(gold,'stop',{offset:'100%','stop-color':'#C79B58'});
+    var petal=el(defs,'linearGradient',{id:'heroMandalaPetal',x1:'0%',y1:'0%',x2:'0%',y2:'100%'});
+    el(petal,'stop',{offset:'0%','stop-color':'#FFF9FA'});
+    el(petal,'stop',{offset:'58%','stop-color':'#F5DDE5'});
+    el(petal,'stop',{offset:'100%','stop-color':'#EBCBD7'});
+    var art=el(svg,'g',{'class':'hero-floral-art','stroke-linecap':'round','stroke-linejoin':'round'});
+
+    /* Fine outer borders and dotted beadwork. */
+    [97,94,88,67,64,43,39,25].forEach(function(r,i){
+      el(art,'circle',{cx:100,cy:100,r:r,fill:'none',stroke:i<3?'url(#heroMandalaGold)':'#D8B18A',
+        'stroke-width':i<3?'.65':'.42','stroke-opacity':i<3?'.78':'.48'});
+    });
+    for(var d=0;d<72;d++){
+      var a=d/72*TAU,rr=91.2;
+      el(art,'circle',{cx:(100+Math.cos(a)*rr).toFixed(2),cy:(100+Math.sin(a)*rr).toFixed(2),
+        r:d%3===0?'1.05':'.58',fill:'#CDA66C','fill-opacity':d%3===0?'.8':'.55'});
+    }
+    for(var q=0;q<48;q++){
+      var qa=q/48*TAU,qr=68.7;
+      el(art,'circle',{cx:(100+Math.cos(qa)*qr).toFixed(2),cy:(100+Math.sin(qa)*qr).toFixed(2),
+        r:'.62',fill:'#C88FA0','fill-opacity':'.7'});
+    }
+
+    /* Large translucent lotus petals, repeated around the centre. */
+    for(var i=0;i<16;i++){
+      var angle=i*22.5;
+      el(art,'path',{d:'M100 104 C86 91 77 77 78 61 C79 44 91 27 100 15 C109 27 121 44 122 61 C123 77 114 91 100 104 Z',
+        transform:'rotate('+angle+' 100 100)',fill:'url(#heroMandalaPetal)','fill-opacity':'.45',
+        stroke:'url(#heroMandalaGold)','stroke-width':'.82','stroke-opacity':'.8'});
+      el(art,'path',{d:'M100 98 C94 83 91 69 95 52 C97 43 100 34 100 27',
+        transform:'rotate('+angle+' 100 100)',fill:'none',stroke:'#D7AAB7','stroke-width':'.48','stroke-opacity':'.62'});
+      el(art,'path',{d:'M100 91 C96 77 97 65 100 54 C103 65 104 77 100 91',
+        transform:'rotate('+angle+' 100 100)',fill:'none',stroke:'#FFFDFB','stroke-width':'.5','stroke-opacity':'.85'});
+    }
+
+    /* Smaller scalloped lotus layer to give the wheel a defined centre. */
+    for(var j=0;j<12;j++){
+      var rot=j*30+15;
+      el(art,'path',{d:'M100 91 C91 82 87 71 90 60 C92 52 97 45 100 39 C103 45 108 52 110 60 C113 71 109 82 100 91 Z',
+        transform:'rotate('+rot+' 100 100)',fill:'#F8E7EC','fill-opacity':'.62',
+        stroke:'#CDA16C','stroke-width':'.62','stroke-opacity':'.76'});
+      el(art,'path',{d:'M100 88 Q96 72 100 52 Q104 72 100 88',
+        transform:'rotate('+rot+' 100 100)',fill:'none',stroke:'#D9AFB9','stroke-width':'.46','stroke-opacity':'.65'});
+    }
+
+    /* Delicate radial vines and paired leaves. */
+    for(var b=0;b<8;b++){
+      var bg=el(art,'g',{transform:'rotate('+(b*45)+' 100 100)',fill:'none'});
+      el(bg,'path',{d:'M100 86 C94 77 88 69 84 57 C82 51 81 45 81 40',stroke:'url(#heroMandalaGold)','stroke-width':'.82','stroke-opacity':'.85'});
+      el(bg,'path',{d:'M94 75 C87 73 83 68 82 61 C89 63 94 67 94 75 Z',fill:'#F1D8E0','fill-opacity':'.75',stroke:'#C99A6D','stroke-width':'.55','stroke-opacity':'.8'});
+      el(bg,'path',{d:'M87 63 C80 62 76 57 75 50 C82 52 86 56 87 63 Z',fill:'#F8E8EC','fill-opacity':'.8',stroke:'#C99A6D','stroke-width':'.55','stroke-opacity':'.8'});
+      el(bg,'path',{d:'M82 53 C88 49 90 43 88 37 C82 41 80 47 82 53 Z',fill:'#F4DDE4','fill-opacity':'.8',stroke:'#C99A6D','stroke-width':'.55','stroke-opacity':'.75'});
+      el(bg,'path',{d:'M100 82 Q105 71 111 67',stroke:'#D6A9B5','stroke-width':'.48','stroke-opacity':'.7'});
+      el(bg,'path',{d:'M108 70 C113 64 119 64 123 67 C118 72 113 74 108 70 Z',fill:'#F3DCE4','fill-opacity':'.72',stroke:'#C99A6D','stroke-width':'.5','stroke-opacity':'.72'});
+    }
+
+    /* Tiny six-petal blossoms around the outer floral ring. */
+    for(var f=0;f<8;f++){
+      var fa=f*45*Math.PI/180,fx=100+Math.cos(fa)*79,fy=100+Math.sin(fa)*79;
+      var flower=el(art,'g',{transform:'translate('+fx.toFixed(2)+' '+fy.toFixed(2)+')'});
+      for(var k=0;k<6;k++){
+        el(flower,'ellipse',{cx:0,cy:-4.1,rx:2.15,ry:4.15,transform:'rotate('+(k*60)+' 0 0)',
+          fill:'#F0CCD8','fill-opacity':'.78',stroke:'#C891A1','stroke-width':'.55','stroke-opacity':'.86'});
+      }
+      el(flower,'circle',{cx:0,cy:0,r:2.05,fill:'#D5AD70','fill-opacity':'.9',stroke:'#FFF7E8','stroke-width':'.45'});
+      el(flower,'circle',{cx:0,cy:0,r:'.65',fill:'#FFF9EB'});
+    }
+
+    /* Four fine diamond ornaments and small bead clusters. */
+    for(var z=0;z<8;z++){
+      var za=z*Math.PI/4,zx=100+Math.cos(za)*94,zy=100+Math.sin(za)*94;
+      var deco=el(art,'g',{transform:'translate('+zx.toFixed(2)+' '+zy.toFixed(2)+') rotate('+(z*45)+')'});
+      el(deco,'path',{d:'M0 -3.4 L2.4 0 L0 3.4 L-2.4 0 Z',fill:'#F8E5D4',stroke:'url(#heroMandalaGold)','stroke-width':'.68'});
+      el(deco,'circle',{cx:0,cy:0,r:'.78',fill:'#C89154'});
+    }
+
+    /* Soft centre rosette. */
+    for(var c=0;c<8;c++){
+      el(art,'ellipse',{cx:100,cy:49,rx:2.5,ry:6.5,transform:'rotate('+(c*45)+' 100 100)',
+        fill:'#F5DDE5','fill-opacity':'.78',stroke:'#D0A36D','stroke-width':'.52','stroke-opacity':'.82'});
+    }
+    el(art,'circle',{cx:100,cy:100,r:7.5,fill:'#F8E8E9','fill-opacity':'.85',stroke:'url(#heroMandalaGold)','stroke-width':'.8'});
+    el(art,'circle',{cx:100,cy:100,r:3.1,fill:'#D8B477','fill-opacity':'.9'});
+    return;
+  }
+
+  /* Original line-art mandala for the scratch-card reveal. */
   var g=document.createElementNS(NS,'g');
   g.setAttribute('fill','none');g.setAttribute('stroke','currentColor');g.setAttribute('stroke-width','.8');
   [[16,70,10,26],[12,48,8,18],[8,28,6,12]].forEach(function(ring){
